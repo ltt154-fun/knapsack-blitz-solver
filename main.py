@@ -93,15 +93,20 @@ def main():
     # Local use: an optional path argument, otherwise stdin.
     in_path = None
     out_path = None
+    # The grader mounts the case input at /input and the output at /output
+    # (in a container), and under the process driver the same mounts are
+    # named by MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR instead.
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     try:
-        names = os.listdir("/input")
+        names = os.listdir(in_dir)
         in_names = [nm for nm in names if nm.endswith(".in")]
         if in_names:
             in_name = in_names[0]
-            in_path = os.path.join("/input", in_name)
+            in_path = os.path.join(in_dir, in_name)
             out_id = in_name[:-3]
-            os.makedirs("/output", exist_ok=True)
-            out_path = os.path.join("/output", out_id + ".out")
+            os.makedirs(out_dir, exist_ok=True)
+            out_path = os.path.join(out_dir, out_id + ".out")
     except OSError:
         pass
     if in_path is not None:
